@@ -197,3 +197,16 @@ So essentially, we do a read 32 bytes, however, we read sequentially (not read n
 - if yes, then we just read everything else
 - now once we get to the checksum, if the checksum fails, return a None
 
+# Anemometer design and parameters
+
+Since we don't know anything about anemometer design, we'll just use a pre-existing design and use their parameters.
+
+- [design of anemometer](https://www.gotronic.fr/pj2-fiche-technique-anemometre-analogique-4042.pdf)
+
+If we have wind speed $v_s$ and angular frequency $f$ (in SI units), it says that:
+
+$$
+v_s = 1.75 f
+$$
+
+

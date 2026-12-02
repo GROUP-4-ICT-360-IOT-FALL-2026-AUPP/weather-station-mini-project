@@ -209,4 +209,22 @@ $$
 v_s = 1.75 f
 $$
 
+So if $T_p$ is the pulse length for 120 deg, then:
 
+$$
+f = \frac{1}{T_p \times 3}
+$$
+
+if we specify a timeout of $5s$, this means that we can't measure wind speed below:
+
+$$
+v_s < 1.75 \times \frac{1}{5 \times 3} 
+$$
+
+or 
+
+$$
+v_s < 0.11 m/s
+$$
+
+Which I guess is fine

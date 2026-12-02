@@ -11,6 +11,7 @@ import oled
 import pms7003
 import wifi
 import mqtt
+import anemometer
 
 SDA_PIN = 8
 SCL_PIN = 9
@@ -36,7 +37,8 @@ states = {
     "dht11": None,
     "bmp280": None,
     "rain_sensor": None,
-    "pms7003": None
+    "pms7003": None,
+    "anemometer": None
 }
 
 async def main():
@@ -51,8 +53,8 @@ async def main():
         bmp280_poller.main(states, i2c),
         pms7003.main(states, uart1),
         mqtt.main(states, wlan),
-        oled.main(states, i2c)
-    )
+        oled.main(states, i2c),
+        anemometer.main(states))
     #await oled.main(states, i2c)
 
 asyncio.run(main())

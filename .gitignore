@@ -2,4 +2,4 @@
 env.py
 *.FCBak
 **/.venv/*
-**/__pycache__/
+**/__pycache__/*

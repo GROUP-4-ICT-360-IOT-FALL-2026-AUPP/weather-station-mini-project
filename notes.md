@@ -232,3 +232,61 @@ Which I guess is fine
 # Hall effect sensor voltage divider:
 
 - 3.46:6.57
+
+
+# Debouncing
+
+## Simple debouncing
+
+The idea is that we have an ISR. Let's say that we only care about falling edges. Let's say that the noisy period lasts less than $N$ time.
+
+What we have is that the ISR calls:
+
+```python
+count = 0
+hall_effect_pin = Pin(4, Pin.IN)
+
+debounce_flag = asyncio.ThreadSafeFlag()
+
+def irq_handler(pin):
+    try:
+        # for our particular use case, we only have one stuff that requires interrupts, so this is just for convenience
+        machine.disable_irq()
+        # from here on out, we trust that debounce we re-enable the interrupt
+        micropython.schedule(debounce, pin)
+    except RuntimeError:
+        machine.enable_irq()
+
+def debounce():
+  debounce_flag.set()
+
+async def anemometer_task():
+    global count
+    while True:
+        await debounce_flag.wait()
+        await asyncio.sleep_ms(50)
+        value = hall_effect_pin.value()
+        # since we only care about falling edges, if the stabilization value is still 1, we discard it
+        # so we only care about when the stabilization value is 0
+        if not value:
+          count += 1
+        machine.enable_irq()
+
+def place_pulse():
+    pulse_queue.put_nowait(time.time_ns())
+
+hall_effect_pin.irq(
+    handler=irq_handler,
+    trigger=Pin.IRQ_FALLING
+)
+```
+
+Debounce 
+
+Anemometer debouncing logic:
+
+ok so basically, i need to debounce digitally. here's what i have in mind:
+
+- we have an ISR that just interrupts every change, and then stores either rising or fallling edge in some kind of queue (with the timestamp)
+- we have a main co-routine that runs periodically, and then takes out all of the data inside of the queue
+- the co-routine then interprets it as such (suppose that we only care about falling edge):

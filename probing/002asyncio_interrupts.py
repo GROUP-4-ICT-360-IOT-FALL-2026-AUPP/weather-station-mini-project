@@ -1,22 +1,14 @@
 import asyncio
 import micropython
 from machine import Pin
+import time
 
-D0 = 16
-D1 = 5
-D2 = 4
-D3 = 0
-D4 = 2
-D5 = 14
-D6 = 12
-D7 = 13
-D8 = 15
-
-micropython.alloc_emergency_exception_buf(100)
+MIN_PULSE_MS = 50
+MAX_PULSE_MS = 5000
 
 pulse_count = 0
 
-hall_effect_pin = Pin(D2, Pin.IN)
+hall_effect_pin = Pin(4, Pin.IN)
 
 def irq_handler(pin):
     global pulse_count

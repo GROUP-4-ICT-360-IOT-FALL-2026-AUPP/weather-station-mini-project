@@ -228,3 +228,7 @@ v_s < 0.11 m/s
 $$
 
 Which I guess is fine
+
+# Hall effect sensor voltage divider:
+
+- 3.46:6.57

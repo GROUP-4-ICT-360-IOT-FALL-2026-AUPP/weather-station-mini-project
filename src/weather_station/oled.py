@@ -33,10 +33,13 @@ def extract_text_to_display(states):
         text_to_display.append("RAIN:{}".format(
             states["rain_sensor"]
         ))
+
+    if states["anemometer"] is not None:
+        text_to_display.append(f"WIND:{states['anemometer']:.2}m/s")
+
     if states["pms7003"] is not None:
-        text_to_display.append(f"PM1.0:{states["pms7003"]["PM1.0(CF=ATM)"]}ug/m3")
-        text_to_display.append(f"PM2.5:{states["pms7003"]["PM2.5(CF=ATM)"]}ug/m3")
-        text_to_display.append(f"PM10:{states["pms7003"]["PM10(CF=ATM)"]}ug/m3")
+        text_to_display.append(f"PM1.0|PM2.5|PM10")
+        text_to_display.append(f"{states["pms7003"]["PM1.0(CF=ATM)"]:^5}|{states["pms7003"]["PM2.5(CF=ATM)"]:^5}|{states["pms7003"]["PM10(CF=ATM)"]:^4}")
     return text_to_display
 
 async def main(states, i2c):

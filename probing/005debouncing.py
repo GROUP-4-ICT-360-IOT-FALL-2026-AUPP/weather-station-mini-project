@@ -3,7 +3,7 @@ from machine import Pin
 
 count = 0
 
-DEBOUNCE_PERIOD_MS = 20
+DEBOUNCE_PERIOD_MS = 1
 
 input_pin = Pin(4, Pin.IN)
 debounce_flag = asyncio.ThreadSafeFlag()

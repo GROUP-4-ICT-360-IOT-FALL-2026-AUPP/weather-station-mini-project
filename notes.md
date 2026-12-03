@@ -290,3 +290,17 @@ ok so basically, i need to debounce digitally. here's what i have in mind:
 - we have an ISR that just interrupts every change, and then stores either rising or fallling edge in some kind of queue (with the timestamp)
 - we have a main co-routine that runs periodically, and then takes out all of the data inside of the queue
 - the co-routine then interprets it as such (suppose that we only care about falling edge):
+
+Average angular frequency
+
+Let's say that:
+
+- every revolution, we get 3 counts
+- let's say that $T$ is the time elapsed
+- let's say that we get $n$ counts
+
+The averaged angular frequency is then:
+
+$$
+f = \frac{n}{3 T}
+$$

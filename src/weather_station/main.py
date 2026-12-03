@@ -54,7 +54,9 @@ async def main():
         pms7003.main(states, uart1),
         mqtt.main(states, wlan),
         oled.main(states, i2c),
-        anemometer.main(states))
+        anemometer.main(states),
+        anemometer.debouncer()
+    )
     #await oled.main(states, i2c)
 
 asyncio.run(main())

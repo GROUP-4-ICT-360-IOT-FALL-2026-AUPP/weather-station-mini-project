@@ -1,37 +1,56 @@
 import asyncio
-from machine import ADC, Pin
-import time
+from machine import Pin
 
-PERIOD_MS = 1
+# we use the number of counts in 5 seconds to measure the windspeed
+WIND_SPEED_UPDATE_PERIOD_MS = 5_000
+DEBOUNCE_PERIOD_MS = 1
+
+# debounce flag is used to coordinate the debouncer asyncio task
+debounce_flag = asyncio.ThreadSafeFlag()
+
+count = 0
+
 PIN = 4
-THRESHOLD_VALUE = 20000
-# if the anemoemter haven't moved in more than 5 seconds, set the speed to be 0 (because otherwise, the wind speed might be stuck at stale data)
-TIMEOUT = 5
+hall_effect_pin = Pin(PIN, Pin.IN)
 
-def get_wind_speed(time_elapsed):
+def irq_handler(pin):
+    pin.irq(handler=None)
+    debounce_flag.set()
+
+async def debouncer():
+    global count
+
+    while True:
+        await debounce_flag.wait()
+        await asyncio.sleep_ms(DEBOUNCE_PERIOD_MS)
+
+        value = hall_effect_pin.value()
+
+        if not value:
+            # after it stabalizes, only count if it's truly a falling edge
+            count += 1
+
+        hall_effect_pin.irq(
+            handler=irq_handler,
+            trigger=Pin.IRQ_FALLING
+        )
+
+def get_wind_speed(count, time_elapsed):
     # so time_elapsed is the time taken for the anemometer to move 120 deg
     # wind speed is measured in m/s
-    return 1.75*(1 / (3*time_elapsed))
-
+    return 1.75*(count/ (3*time_elapsed))
 
 async def main(states):
-    last_pulse = time.time_ns()
-    adc = ADC(Pin(PIN, Pin.IN))
-    last_value = adc.read_u16()
-    current_value = adc.read_u16()
+    global count
+
+    hall_effect_pin.irq(
+        handler=irq_handler,
+        trigger=Pin.IRQ_FALLING
+    )
+
     while True:
-        last_value = current_value
-        current_value = adc.read_u16()
-        falling = (not last_value < THRESHOLD_VALUE) and (current_value < THRESHOLD_VALUE)
-        if falling:
-            print("[anemoemter] falling!")
-            # if there's a pulse, then 
-            time_elapsed = time.time_ns() - last_pulse
-            wind_speed = get_wind_speed(time_elapsed/1e9)
-            states["anemometer"] = wind_speed
-            last_pulse = time.time_ns()
-
-        if time.time_ns() - last_pulse > TIMEOUT*1e9:
-            states["anemometer"] = 0
-
-        await asyncio.sleep_ms(PERIOD_MS)
+        await asyncio.sleep_ms(WIND_SPEED_UPDATE_PERIOD_MS)
+        states["anemometer"] = get_wind_speed(count, WIND_SPEED_UPDATE_PERIOD_MS/1e3)
+        # time elapsed is almost certainly approximately WIND_SPEED_UPDATE_PERIOD_MS
+        print(f"[anemometer] n: {count}| windspeed: {states['anemometer']}")
+        count = 0

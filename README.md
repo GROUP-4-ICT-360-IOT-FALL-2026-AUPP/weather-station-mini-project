@@ -1,3 +1,7 @@
+# Slides
+
+[link to slides](https://canva.link/k7zqwo5v13ylzpw)
+
 # Plan
 
 We build a simple weather station that only collects data (no weather prediction or forecasting)

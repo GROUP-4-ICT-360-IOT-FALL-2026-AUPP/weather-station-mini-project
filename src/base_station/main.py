@@ -39,10 +39,13 @@ def main():
                             "fields": field,
                             "time": datetime.now(UTC)
                         }
-                        write_api.write(
-                            bucket=BUCKET,
-                            record=data_point
-                        )
+                        try:
+                            write_api.write(
+                                bucket=BUCKET,
+                                record=data_point
+                            )
+                        except Exception as e:
+                            print(e)
                         print(f"measurement: {k}")
                         pprint.pprint(field)
 
@@ -50,5 +53,5 @@ if __name__ == "__main__":
     while True:
         try:
             main()
-        except:
-            pass
+        except Exception as e:
+            print(e)

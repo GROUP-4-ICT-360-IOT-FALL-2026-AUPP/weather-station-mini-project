@@ -44,13 +44,22 @@ def query_measurement_and_field(measurement, field):
     return records[0].get_value() if records else None
 
 def query_all_measurements():
+    #query = '''
+    #from(bucket: "local-weather-station-v1")
+    #|> range(start: -1h)
+    #|> last()
+    #'''
+
     query = '''
     from(bucket: "local-weather-station-v1")
     |> range(start: -1h)
+    |> group(columns: ["_measurement", "_field"])
+    |> sort(columns: ["_time"])
     |> last()
     '''
 
     tables = query_api.query(query)
+    print(tables)
     reply_text = ""
     for table in tables:
         for record in table.records:
